@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Valentine ❤️</title>
+
+<style>
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(135deg, #ffe6f0, #fff);
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  color: #d63384; /* red-pink combo */
+}
+
+h1 { font-size: 28px; color: #d63384; }
+h2 { font-size: 20px; color: #ff4d6d; }
+
+#question, #final {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+}
+
+.buttons {
+  margin-top: 30px;
+  position: relative;
+  height: 160px;
+}
+
+button {
+  font-size: 18px;
+  padding: 14px 28px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+#yesBtn {
+  background: linear-gradient(135deg, #ff4d6d, #ff758c);
+  color: white;
+}
+
+#noBtn {
+  background: linear-gradient(135deg, #d63384, #ff6f91);
+  color: white;
+  position: absolute;
+  left: 55%;
+  top: 40px;
+  touch-action: none;
+}
+
+#comment {
+  margin-top: 18px;
+  font-size: 14px;       
+  color: #ff5e8e;        
+  font-weight: 500;       
+  font-style: italic;     
+  min-height: 20px;
+  transition: all 0.3s ease;
+}
+
+#final { display: none; }
+
+/* ❤️ Heartbeat */
+.heart-beat {
+  display: inline-block;
+  animation: heartbeat 1.6s infinite;
+}
+
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.15); }
+  40% { transform: scale(1); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* ✍️ Message box */
+.message {
+  font-size: 16px;
+  line-height: 1.6;
+  background: #fff0f5;
+  padding: 18px;
+  border-radius: 14px;
+  margin-top: 20px;
+  min-height: 120px;
+  color: #444;
+}
+
+/* 🐼 Banda highlight */
+.banda {
+  font-size: 28px;
+  font-weight: bold;
+  color: #ff4d6d;
+}
+
+/* ❤️ Floating hearts */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 22px;
+  animation: floatUp 5s linear infinite;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-100vh); opacity: 0; }
+}
+
+/* ✨ Sparks */
+.spark {
+  position: fixed;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  background: gold;
+  border-radius: 50%;
+  box-shadow: 0 0 8px gold;
+  animation: sparkFall 2.5s linear forwards;
+}
+
+@keyframes sparkFall {
+  to {
+    transform: translateY(100vh) translateX(var(--x));
+    opacity: 0;
+  }
+}
+
+/* 🎈 Balloons */
+.balloon {
+  position: fixed;
+  bottom: -60px;
+  width: 20px;
+  height: 26px;
+  border-radius: 50%;
+  animation: balloonUp 7s linear infinite;
+}
+
+.balloon::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 20px;
+  background: #777;
+  left: 50%;
+  top: 26px;
+}
+
+@keyframes balloonUp {
+  to {
+    transform: translateY(-120vh);
+    opacity: 0;
+  }
+}
+
+/* 🎆 Fireworks */
+#fireworks {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 9999;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<!-- QUESTION -->
+<div id="question">
+  <h1>Kanna 💖</h1>
+  <h2>Will you be my Valentine?</h2>
+
+  <div class="buttons">
+    <button id="yesBtn" onclick="yesClicked()">Yes 💕</button>
+    <button id="noBtn">No 😝</button>
+  </div>
+
+  <div id="comment"></div>
+</div>
+
+<!-- FINAL -->
+<div id="final">
+  <h1>
+    Happy Valentine’s Day 
+    <span class="heart-beat">❤️</span>
+  </h1>
+  <h2>You are my forever 💍</h2>
+
+  <div class="message" id="typedMessage"></div>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const comment = document.getElementById("comment");
+const container = document.querySelector(".buttons");
+
+const comments = [
+  "Only YES allowed 😍",
+  "Nice try 😜",
+  "Love always wins 💖",
+  "Say YES already 💕",
+  "Hehe caught you 😏"
+];
+
+function moveNo() {
+  const maxX = container.offsetWidth - noBtn.offsetWidth;
+  const maxY = container.offsetHeight - noBtn.offsetHeight;
+  noBtn.style.left = Math.random() * maxX + "px";
+  noBtn.style.top = Math.random() * maxY + "px";
+  comment.textContent = comments[Math.floor(Math.random() * comments.length)];
+}
+
+noBtn.addEventListener("click", e => {
+  e.preventDefault();
+  moveNo();
+});
+
+function yesClicked() {
+  document.getElementById("question").style.display = "none";
+  document.getElementById("final").style.display = "block";
+  typeMessage();
+  startHearts();
+  startSparks();
+  startBalloons();
+  startFireworks();
+}
+
+/* ✍️ Typewriter Message */
+const fullMessage = `Banda 🐼
+
+Idhi cheyadaniki chala time patindhi ❤️
+Hope you like it
+
+I choose you.
+Today. Tomorrow. Always. 💕`;
+
+let i = 0;
+function typeMessage() {
+  const el = document.getElementById("typedMessage");
+  if (i === 0) el.innerHTML += '<span class="banda">';
+  
+  if (i < fullMessage.length) {
+    const char = fullMessage.charAt(i);
+    if (i === 5) el.innerHTML += '</span>'; // close bold after "Banda 🐼"
+    if (char === "\n") el.innerHTML += "<br>";
+    else el.innerHTML += char;
+    i++;
+    setTimeout(typeMessage, 40);
+  }
+}
+
+/* ❤️ Hearts */
+function startHearts() {
+  const colors = ["❤️","💖"];
+  setInterval(() => {
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.innerHTML = colors[Math.floor(Math.random() * colors.length)];
+    h.style.left = Math.random() * window.innerWidth + "px";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 5000);
+  }, 350);
+}
+
+/* ✨ Sparks */
+function startSparks() {
+  setInterval(() => {
+    const s = document.createElement("div");
+    s.className = "spark";
+    s.style.left = Math.random() * window.innerWidth + "px";
+    s.style.setProperty("--x", (Math.random() * 200 - 100) + "px");
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 2500);
+  }, 150);
+}
+
+/* 🎈 Balloons */
+function startBalloons() {
+  const colors = ["#ff4d6d","#d63384","#ff758c"];
+  setInterval(() => {
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.style.background = colors[Math.floor(Math.random() * colors.length)];
+    b.style.left = Math.random() * window.innerWidth + "px";
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 7000);
+  }, 900);
+}
+
+/* 🎆 Fireworks */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+let W, H;
+
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W;
+  canvas.height = H;
+}
+resize();
+window.addEventListener("resize", resize);
+
+class Firework {
+  constructor() {
+    this.x = Math.random() * W;
+    this.y = H + 10;
+    this.targetY = Math.random() * (H / 2);
+    this.speed = 5 + Math.random() * 3;
+    this.particles = [];
+    this.exploded = false;
+    this.color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+  }
+  update() {
+    if (!this.exploded) {
+      this.y -= this.speed;
+      if (this.y <= this.targetY) this.explode();
+    } else {
+      this.particles.forEach(p => p.update());
+      this.particles = this.particles.filter(p => !p.done);
+    }
+  }
+  explode() {
+    this.exploded = true;
+    for (let i = 0; i < 30; i++) this.particles.push(new Particle(this.x, this.y, this.color));
+  }
+  draw() {
+    if (!this.exploded) {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+    } else this.particles.forEach(p => p.draw());
+  }
+  done() { return this.exploded && this.particles.length === 0; }
+}
+
+class Particle {
+  constructor(x, y, color) {
+    this.x = x; this.y = y;
+    this.radius = 2 + Math.random() * 2;
+    this.color = color;
+    this.speedX = (Math.random() - 0.5) * 6;
+    this.speedY = (Math.random() - 0.5) * 6;
+    this.alpha = 1;
+    this.decay = 0.02 + Math.random() * 0.02;
+    this.done = false;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    this.alpha -= this.decay;
+    if (this.alpha <= 0) this.done = true;
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fillStyle = this.color;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+let fireworks = [];
+function animateFireworks() {
+  ctx.clearRect(0, 0, W, H);
+  if (fireworks.length < 5) fireworks.push(new Firework());
+  fireworks.forEach((fw, i) => {
+    fw.update();
+    fw.draw();
+    if (fw.done()) fireworks.splice(i, 1);
+  });
+  requestAnimationFrame(animateFireworks);
+}
+function startFireworks() { animateFireworks(); }
+</script>
+
+</body>
+</html>
